@@ -1,3 +1,6 @@
+**Escuela Politécnica Nacional**
+
+<img src="media/image1.png" alt="Escudo de la Escuela Politécnica Nacional" width="193" />
 
 **Implementación de una solución de inteligencia de negocios para el análisis de ventas y la toma de decisiones comerciales en Aceros Negrete**
 
