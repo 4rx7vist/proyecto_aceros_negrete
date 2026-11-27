@@ -1,0 +1,67 @@
+Validacion de origen: {"clientes": 2327, "clientes_unicos": 2326, "duplicados": 1, "duplicados_distintos": 1, "ventas": 1276, "productos": 550, "categorias": 27}
+WARNING: Using java from path
+DEBUG: Getting java.home from java settings
+DEBUG: _PENTAHO_JAVA_HOME=C:\Program Files\Java\jdk-25.0.3
+DEBUG: _PENTAHO_JAVA=C:\Program Files\Java\jdk-25.0.3\bin\java.exe
+
+C:\Users\alexi\OneDrive\Documents\Universidad\pentaho-spoon\pdi-ce-10.2.0.0-222\data-integration>"C:\Program Files\Java\jdk-25.0.3\bin\java.exe"  --add-opens=java.base/sun.net.www.protocol.jar=ALL-UNNAMED --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.io=ALL-UNNAMED --add-opens=java.base/java.lang.reflect=ALL-UNNAMED --add-opens=java.base/java.net=ALL-UNNAMED --add-opens=java.base/java.security=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.base/sun.net.www.protocol.file=ALL-UNNAMED --add-opens=java.base/sun.net.www.protocol.ftp=ALL-UNNAMED --add-opens=java.base/sun.net.www.protocol.http=ALL-UNNAMED --add-opens=java.base/sun.net.www.protocol.https=ALL-UNNAMED --add-opens=java.base/sun.reflect.misc=ALL-UNNAMED --add-opens=java.management/javax.management=ALL-UNNAMED --add-opens=java.management/javax.management.openmbean=ALL-UNNAMED --add-opens=java.naming/com.sun.jndi.ldap=ALL-UNNAMED --add-opens=java.base/java.math=ALL-UNNAMED --add-opens=java.base/sun.nio.ch=ALL-UNNAMED --add-opens=java.base/java.nio=ALL-UNNAMED --add-opens=java.security.jgss/sun.security.krb5=ALL-UNNAMED  "-Xms1024m" "-Xmx2048m" "-Djava.library.path=libswt\win64;native-lib\win64;..\native-lib\win64;/bin" -Djava.locale.providers=COMPAT,SPI "-DKETTLE_HOME=" "-DKETTLE_REPOSITORY=" "-DKETTLE_USER=" "-DKETTLE_PASSWORD=" "-DKETTLE_PLUGIN_PACKAGES=" "-DKETTLE_LOG_SIZE_LIMIT=" "-DKETTLE_JNDI_ROOT=" "-Dorg.eclipse.swt.browser.DefaultType=edge" -jar launcher\launcher.jar -lib ..\libswt\win64;native-lib\win64;..\native-lib\win64  -main org.pentaho.di.kitchen.Kitchen -initialDir "C:\Users\alexi\OneDrive\Documents\Universidad\pentaho-spoon\pdi-ce-10.2.0.0-222\data-integration"\ "/file:C:\Users\alexi\OneDrive\Documents\Universidad\Business Intelligence\Proyecto\Repositorio\transformaciones\AcerosNegrete_ETL\ACTUALIZAR_ACEROS_NEGRETE.kjb" /norep /level:Basic 
+Nov 27, 2026 1:57:16 AM sun.util.locale.provider.LocaleProviderAdapter <clinit>
+INFO: Invalid locale provider adapter "COMPAT" ignored.
+Nov 27, 2026 1:57:16 AM sun.util.locale.provider.LocaleProviderAdapter <clinit>
+WARNING: COMPAT locale provider has been removed
+2026-11-27 01:57:19.451 - Kitchen - Logging is at level : Basic
+2026-11-27 01:57:19.470 - Kitchen - Start of run.
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/C:/Users/alexi/OneDrive/Documents/Universidad/pentaho-spoon/pdi-ce-10.2.0.0-222/data-integration/launcher/../lib/guava-32.1.2-jre.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+2026-11-27 01:57:22.264 - ACTUALIZAR_ACEROS_NEGRETE - Start of job execution
+2026-11-27 01:57:22.440 - ACTUALIZAR_ACEROS_NEGRETE - Starting entry [01 Validar categorias]
+2026-11-27 01:57:22.663 - 01 Validar categorias - Using run configuration [Pentaho local]
+2026-11-27 01:57:22.682 - Carte - Installing timer to purge stale objects after 1440 minutes.
+2026-11-27 01:57:22.684 - 01_validar_categorias - Dispatching started for transformation [01_validar_categorias]
+ERROR StatusLogger Log4j2 could not find a logging implementation. Please add log4j-core to the classpath. Using SimpleLogger to log to the console...
+2026-11-27 01:57:22.762 - 01 Leer ventas Excel.0 - ERROR (version 10.2.0.0-222, build 0.0 from 2024-10-14 12.11.05 by buildguy) : No file(s) specified! Stop processing.
+2026-11-27 01:57:22.762 - 01 Leer ventas Excel.0 - ERROR (version 10.2.0.0-222, build 0.0 from 2024-10-14 12.11.05 by buildguy) : Error initializing step [01 Leer ventas Excel]
+Nov 27, 2026 1:57:22 AM org.postgresql.util.PGPropertyUtil convertPgPortToInt
+WARNING: JDBC URL invalid port number: ${ACEROS_DB_PORT}
+Nov 27, 2026 1:57:22 AM org.postgresql.util.PGPropertyUtil convertPgPortToInt
+WARNING: JDBC URL invalid port number: ${ACEROS_DB_PORT}
+2026-11-27 01:57:22.937 - Database lookup:categoria.0 - ERROR (version 10.2.0.0-222, build 0.0 from 2024-10-14 12.11.05 by buildguy) : An error cause this step to stop: org.pentaho.di.core.exception.KettleDatabaseException: 
+2026-11-27 01:57:22.937 - Database lookup:categoria.0 - Error occurred while trying to connect to the database
+2026-11-27 01:57:22.937 - Database lookup:categoria.0 - 
+2026-11-27 01:57:22.937 - Database lookup:categoria.0 - Connection failed. Verify all connection parameters and confirm that the appropriate driver is installed.
+2026-11-27 01:57:22.937 - Database lookup:categoria.0 - Unable to parse URL jdbc:postgresql://${ACEROS_DB_HOST}:${ACEROS_DB_PORT}/${ACEROS_DB_NAME}?sslmode=require
+2026-11-27 01:57:22.937 - Database lookup:producto.0 - ERROR (version 10.2.0.0-222, build 0.0 from 2024-10-14 12.11.05 by buildguy) : An error cause this step to stop: org.pentaho.di.core.exception.KettleDatabaseException: 
+2026-11-27 01:57:22.937 - Database lookup:producto.0 - Error occurred while trying to connect to the database
+2026-11-27 01:57:22.937 - Database lookup:producto.0 - 
+2026-11-27 01:57:22.937 - Database lookup:producto.0 - Connection failed. Verify all connection parameters and confirm that the appropriate driver is installed.
+2026-11-27 01:57:22.937 - Database lookup:producto.0 - Unable to parse URL jdbc:postgresql://${ACEROS_DB_HOST}:${ACEROS_DB_PORT}/${ACEROS_DB_NAME}?sslmode=require
+2026-11-27 01:57:22.938 - Database lookup:categoria.0 - ERROR (version 10.2.0.0-222, build 0.0 from 2024-10-14 12.11.05 by buildguy) : Error initializing step [Database lookup:categoria]
+2026-11-27 01:57:22.938 - Database lookup:producto.0 - ERROR (version 10.2.0.0-222, build 0.0 from 2024-10-14 12.11.05 by buildguy) : Error initializing step [Database lookup:producto]
+2026-11-27 01:57:22.939 - 01_validar_categorias - ERROR (version 10.2.0.0-222, build 0.0 from 2024-10-14 12.11.05 by buildguy) : Step [01 Leer ventas Excel.0] failed to initialize!
+2026-11-27 01:57:22.939 - 01_validar_categorias - ERROR (version 10.2.0.0-222, build 0.0 from 2024-10-14 12.11.05 by buildguy) : Step [Database lookup:categoria.0] failed to initialize!
+2026-11-27 01:57:22.939 - 01_validar_categorias - ERROR (version 10.2.0.0-222, build 0.0 from 2024-10-14 12.11.05 by buildguy) : Step [Database lookup:producto.0] failed to initialize!
+2026-11-27 01:57:22.940 - 01 Validar categorias - ERROR (version 10.2.0.0-222, build 0.0 from 2024-10-14 12.11.05 by buildguy) : Unable to prepare for execution of the transformation
+2026-11-27 01:57:22.941 - 01 Validar categorias - ERROR (version 10.2.0.0-222, build 0.0 from 2024-10-14 12.11.05 by buildguy) : org.pentaho.di.core.exception.KettleException: 
+2026-11-27 01:57:22.941 - 01 Validar categorias - We failed to initialize at least one step.  Execution can not begin!
+2026-11-27 01:57:22.941 - 01 Validar categorias - 
+2026-11-27 01:57:22.941 - 01 Validar categorias - 
+2026-11-27 01:57:22.941 - 01 Validar categorias - 	at org.pentaho.di.trans.Trans.prepareExecution(Trans.java:1298)
+2026-11-27 01:57:22.941 - 01 Validar categorias - 	at org.pentaho.di.trans.Trans.execute(Trans.java:761)
+2026-11-27 01:57:22.941 - 01 Validar categorias - 	at org.pentaho.di.job.entries.trans.JobEntryTrans.execute(JobEntryTrans.java:1181)
+2026-11-27 01:57:22.941 - 01 Validar categorias - 	at org.pentaho.di.job.Job.execute(Job.java:699)
+2026-11-27 01:57:22.941 - 01 Validar categorias - 	at org.pentaho.di.job.Job.execute(Job.java:847)
+2026-11-27 01:57:22.941 - 01 Validar categorias - 	at org.pentaho.di.job.Job.execute(Job.java:512)
+2026-11-27 01:57:22.941 - 01 Validar categorias - 	at org.pentaho.di.job.Job.run(Job.java:391)
+2026-11-27 01:57:22.942 - ACTUALIZAR_ACEROS_NEGRETE - Starting entry [ERROR DE CARGA]
+2026-11-27 01:57:22.943 - ERROR DE CARGA - ERROR (version 10.2.0.0-222, build 0.0 from 2024-10-14 12.11.05 by buildguy) : La actualizacion fallo. Consulte el registro de ejecucion.
+2026-11-27 01:57:22.954 - ACTUALIZAR_ACEROS_NEGRETE - Finished job entry [ERROR DE CARGA] (result=[false])
+2026-11-27 01:57:22.955 - ACTUALIZAR_ACEROS_NEGRETE - Finished job entry [01 Validar categorias] (result=[false])
+2026-11-27 01:57:22.956 - ACTUALIZAR_ACEROS_NEGRETE - Job execution finished
+2026-11-27 01:57:22.966 - Kitchen - Finished!
+2026-11-27 01:57:22.968 - Kitchen - ERROR (version 10.2.0.0-222, build 0.0 from 2024-10-14 12.11.05 by buildguy) : Finished with errors
+2026-11-27 01:57:22.970 - Kitchen - Start=2026/11/27 01:57:22.253, Stop=2026/11/27 01:57:22.969
+2026-11-27 01:57:22.970 - Kitchen - Processing ended after 0 seconds.
+
+Codigo Kitchen: 0

@@ -1,0 +1,26 @@
+ACEROS NEGRETE — ACTUALIZADOR PARA EL USUARIO FINAL
+
+USO DIARIO
+1. Extraiga todo el ZIP (no ejecute desde dentro del ZIP).
+2. Abra ABRIR_ACTUALIZADOR.bat.
+3. Arrastre los dos Excel o selecciónelos: Clientes y Ventas con categoría.
+4. Pulse Actualizar información. Al terminar, actualice Power BI por separado.
+
+ACTIVACIÓN (una vez por cuenta de Windows)
+- Requiere Python 3 con Tcl/Tk, Pentaho Data Integration, Java compatible y JDBC PostgreSQL. No se incluyen estos motores. Si ya usa Spoon, normalmente ya tiene Pentaho instalado.
+- El servidor Neon, base, puerto y usuario se incluyen preconfigurados. El programa busca kitchen.bat automáticamente; si no lo encuentra, solicita seleccionarlo una vez, dentro de la carpeta de Spoon.
+- Al pulsar Actualizar por primera vez, si no hay una configuración válida, solicita la contraseña vigente de Neon. No se incluye ninguna contraseña en el ZIP.
+- Se guarda cifrada con DPAPI para la misma cuenta de Windows en %LOCALAPPDATA%\AcerosNegrete\config.json. No compartir ese archivo. La configuración previa en la carpeta de la aplicación se reconoce si está disponible en la misma cuenta.
+- Para habilitar arrastrar y soltar, ejecutar INSTALAR.bat una vez si tkinterdnd2 no está instalado. Sin ello, sigue funcionando la selección por explorador.
+- CONFIGURAR.bat es exclusivamente para soporte técnico (cambiar contraseña, servidor o ruta de Pentaho). El usuario no necesita abrirlo en el uso diario.
+
+ETL Y SEGURIDAD
+- Se conservan los dos Jobs y las siete transformaciones del paquete previo. Kitchen ejecuta el Job de carga incremental. Las categorías deben existir en la base de datos; se comprueba su correspondencia antes de escribir.
+- Inserta registros nuevos; no modifica ni borra los existentes. No admite correcciones de ventas históricas. No ejecutar cargas simultáneas. Probar primero en una copia de la base y verificar restricciones de unicidad.
+- No hay rollback global; un error puede dejar cargas parciales. Los logs pueden contener datos comerciales. Mantener acceso restringido. Si la aplicación se cierra por fuerza, comprobar que Kitchen terminó antes de quitar .ejecucion.lock.
+- Se mantiene SSL requerido en las transformaciones. Para producción usar un rol dedicado de permisos mínimos y revisar validación de certificados. No distribuir credenciales de neondb_owner; cambiar la contraseña expuesta en capturas y actualizar las aplicaciones que la utilizan.
+- El Job de verificación revisa existencia y relaciones de ventas, no compara importes existentes. Power BI se actualiza por separado.
+- Validación local: sintaxis Python, integridad ZIP y validación de Excel. No se ha probado Windows, la detección real de Kitchen, DPAPI ni la conexión a Neon en este entorno.
+
+CORRECCIÓN DE INTERFAZ
+- Se sustituyen las fuentes de texto ambiguas por fuentes nombradas de Tk, evitando el error TclError: expected integer but got "UI". Los archivos KTR, KJB y BAT no se modifican.
