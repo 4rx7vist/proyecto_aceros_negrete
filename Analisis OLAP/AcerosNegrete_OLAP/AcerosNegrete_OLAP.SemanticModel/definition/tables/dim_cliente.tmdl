@@ -1,0 +1,29 @@
+table dim_cliente
+	lineageTag: b40b9e81-22df-5602-806a-a7c11f978aab
+
+	column id_cliente
+		dataType: int64
+		isHidden
+		lineageTag: 7aac17be-cd83-522e-a12e-6bca25cdd456
+		summarizeBy: none
+		sourceColumn: id_cliente
+
+	column nombre
+		dataType: string
+		lineageTag: a9da5f59-e03d-5858-bc9c-8e335781cb0f
+		summarizeBy: none
+		sourceColumn: nombre
+
+	partition dim_cliente = m
+		mode: import
+		source =
+				let
+				    Fuente = PostgreSQL.Database(Servidor, BaseDatos, [CreateNavigationProperties=false]),
+				    Tabla = Fuente{[Schema="public",Item="dim_cliente"]}[Data],
+				    Columnas = Table.SelectColumns(Tabla, {"id_cliente", "nombre"}),
+				    Tipos = Table.TransformColumnTypes(Columnas, {{"id_cliente", Int64.Type}, {"nombre", type text}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,154 @@
+table fact_ventas
+	lineageTag: 398f7b3e-152c-5781-9d41-22201934c20e
+
+	/// Ingresos sin IVA, según el subtotal registrado.
+	measure 'Ingresos netos' = SUM(fact_ventas[subtotal])
+		formatString: "$" #,0.00;("$" #,0.00);"$" 0.00
+		lineageTag: cc870cda-5d94-55f7-bcc9-aa55bc40ef2f
+
+	/// Importe con IVA.
+	measure 'Total facturado' = SUM(fact_ventas[total])
+		formatString: "$" #,0.00;("$" #,0.00);"$" 0.00
+		lineageTag: 22a011f2-4bdc-514b-8855-dcfcc93eb8e5
+
+	/// Cantidad registrada en las líneas de venta.
+	measure 'Unidades vendidas' = SUM(fact_ventas[cantidad])
+		formatString: #,0.##
+		lineageTag: d18fd337-a878-5b76-b60c-148896dda4d9
+
+	/// Facturas distintas por serie, número y autorización.
+	measure Facturas = COUNTROWS(SUMMARIZE(fact_ventas, fact_ventas[serie], fact_ventas[fact], fact_ventas[aut_sri]))
+		formatString: #,0
+		lineageTag: f95b2083-ace4-5f22-8f1b-cc07d9d030a6
+
+	/// Clientes con ventas en el contexto actual.
+	measure 'Clientes activos' = DISTINCTCOUNT(fact_ventas[id_cliente])
+		formatString: #,0
+		lineageTag: 5466ef7f-0a03-548d-b81a-c293b16c2641
+
+	/// Ingresos sin IVA por factura.
+	measure 'Ticket promedio' = DIVIDE([Ingresos netos], [Facturas])
+		formatString: "$" #,0.00;("$" #,0.00);"$" 0.00
+		lineageTag: f99536ff-ab10-5e0c-97e3-33ccf061b345
+
+	/// Participación de cada cliente dentro del contexto seleccionado.
+	measure 'Participación cliente' = DIVIDE([Ingresos netos], CALCULATE([Ingresos netos], ALLSELECTED(dim_cliente)))
+		formatString: 0.00%
+		lineageTag: 9ff49ae1-4a77-5d6e-bb55-8e3247913690
+
+	/// Fracción de ingresos atribuible a los cinco clientes con mayores ventas.
+	measure 'Concentración Top 5' =
+			VAR T = ADDCOLUMNS(SUMMARIZE(ALLSELECTED(dim_cliente), dim_cliente[id_cliente]), "@Ventas", CALCULATE([Ingresos netos]))
+			VAR A = FILTER(T, NOT ISBLANK([@Ventas]))
+			RETURN DIVIDE(SUMX(TOPN(5, A, [@Ventas], DESC, dim_cliente[id_cliente], ASC), [@Ventas]), SUMX(A, [@Ventas]))
+		formatString: 0.00%
+		lineageTag: ef37fe60-fe35-50f7-b48b-ae31d10dbbb4
+
+	/// Días que registran ventas en la selección.
+	measure 'Días con ventas' = DISTINCTCOUNT(fact_ventas[id_fecha])
+		formatString: #,0
+		lineageTag: 2daad187-8d31-50ed-9436-d597929ca4eb
+
+	/// Promedio de ingresos por día con ventas.
+	measure 'Ingreso promedio diario' = DIVIDE([Ingresos netos], [Días con ventas])
+		formatString: "$" #,0.00;("$" #,0.00);"$" 0.00
+		lineageTag: f1719a62-a46e-587d-911f-e1f55d6f132d
+
+	column id_cliente
+		dataType: int64
+		isHidden
+		lineageTag: 4769ade0-a6e9-5f2b-8651-c7a44b1f499a
+		summarizeBy: none
+		sourceColumn: id_cliente
+
+	column id_producto
+		dataType: int64
+		isHidden
+		lineageTag: b64c4364-b10d-5a26-8f31-017f371f53f2
+		summarizeBy: none
+		sourceColumn: id_producto
+
+	column id_fecha
+		dataType: int64
+		isHidden
+		lineageTag: f0bc8497-c8c4-5e05-a71f-387c251aadf6
+		summarizeBy: none
+		sourceColumn: id_fecha
+
+	column serie
+		dataType: string
+		lineageTag: 7acd2afe-1c85-5a09-872f-613830ece790
+		summarizeBy: none
+		sourceColumn: serie
+
+	column fact
+		dataType: string
+		lineageTag: 76a22acf-b63c-5a51-b701-c658d05ead26
+		summarizeBy: none
+		sourceColumn: fact
+
+	column aut_sri
+		dataType: string
+		lineageTag: 421cd7f1-ca11-53bb-93dd-cfdc01f00d30
+		summarizeBy: none
+		sourceColumn: aut_sri
+
+	column cantidad
+		dataType: double
+		lineageTag: 0e58d739-d29d-542a-bf5d-830b33504b12
+		summarizeBy: sum
+		sourceColumn: cantidad
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column precio
+		dataType: double
+		formatString: "$" #,0.00;("$" #,0.00);"$" 0.00
+		lineageTag: 996900d4-78ed-5f80-ac61-3df16393eb65
+		summarizeBy: sum
+		sourceColumn: precio
+
+		annotation SummarizationSetBy = Automatic
+
+	column subtotal
+		dataType: double
+		formatString: "$" #,0.00;("$" #,0.00);"$" 0.00
+		lineageTag: 498038e6-429c-5f46-91fe-d907210bd5cd
+		summarizeBy: sum
+		sourceColumn: subtotal
+
+		annotation SummarizationSetBy = Automatic
+
+	column iva
+		dataType: double
+		formatString: "$" #,0.00;("$" #,0.00);"$" 0.00
+		lineageTag: 6639dbc5-43ee-529b-84ac-aad89a4efc87
+		summarizeBy: sum
+		sourceColumn: iva
+
+		annotation SummarizationSetBy = Automatic
+
+	column total
+		dataType: double
+		formatString: "$" #,0.00;("$" #,0.00);"$" 0.00
+		lineageTag: 0e22bac4-b6bc-54da-acce-24a899c248a7
+		summarizeBy: sum
+		sourceColumn: total
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_ventas = m
+		mode: import
+		source =
+				let
+				    Fuente = PostgreSQL.Database(Servidor, BaseDatos, [CreateNavigationProperties=false]),
+				    Tabla = Fuente{[Schema="public",Item="fact_ventas"]}[Data],
+				    Columnas = Table.SelectColumns(Tabla, {"id_cliente", "id_producto", "id_fecha", "serie", "fact", "aut_sri", "cantidad", "precio", "subtotal", "iva", "total"}),
+				    Tipos = Table.TransformColumnTypes(Columnas, {{"id_cliente", Int64.Type}, {"id_producto", Int64.Type}, {"id_fecha", Int64.Type}, {"serie", type text}, {"fact", type text}, {"aut_sri", type text}, {"cantidad", type number}, {"precio", type number}, {"subtotal", type number}, {"iva", type number}, {"total", type number}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+

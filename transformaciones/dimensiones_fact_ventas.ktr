@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <transformation>
   <info>
-    <name>dimensiones_cargas_fact_ventas</name>
-    <description>Un solo Excel -> dim_producto + dim_fecha + fact_ventas; primero dimensiones, luego claves de ventas.</description>
+    <name>dimensiones_cargas_fact_ventas_VALIDACION</name>
+    <description>Validación de ventas y categorías existentes; sin inserciones ni actualizaciones de tablas de negocio.</description>
     <extended_description>Usa Excel de ventas B2:N2, deduplicación de producto/fecha, carga de dimensiones y lookups con sincronización; requiere dim_cliente cargada.</extended_description>
     <trans_version>1.0</trans_version>
     <trans_type>Normal</trans_type>
@@ -36,7 +36,7 @@
       </parameter>
       <parameter>
         <name>VENTAS_FILE</name>
-        <default_value>${Internal.Transformation.Filename.Directory}/VentasDetalladaConProducto(1).xlsx</default_value>
+        <default_value>${Internal.Transformation.Filename.Directory}/VentasDetalladaConProducto_NombreCategoria.xlsx</default_value>
         <description>Ruta absoluta al Excel con hoja Ventas Con Productos</description>
       </parameter>
     </parameters>
@@ -523,88 +523,68 @@
   </connection>
   <order>
     <hop>
-      <from>01 Leer ventas Excel</from>
-      <to>String operations</to>
+      <from>Extracción de ventas</from>
+      <to>Limpieza de datos</to>
       <enabled>Y</enabled>
     </hop>
     <hop>
-      <from>String operations</from>
-      <to>Select values</to>
+      <from>Limpieza de datos</from>
+      <to>Selección de campos</to>
       <enabled>Y</enabled>
     </hop>
     <hop>
-      <from>Select values</from>
-      <to>Formula</to>
+      <from>Selección de campos</from>
+      <to>Transformación de datos</to>
       <enabled>Y</enabled>
     </hop>
     <hop>
-      <from>Database lookup:cliente</from>
-      <to>Database lookup:producto</to>
+      <from>Transformación de datos</from>
+      <to>Normalización del RUC</to>
       <enabled>Y</enabled>
     </hop>
     <hop>
-      <from>Filter rows</from>
-      <to>Insert/Update: fact_ventas</to>
+      <from>Normalización del RUC</from>
+      <to>Buscar clave de cliente</to>
       <enabled>Y</enabled>
     </hop>
     <hop>
-      <from>Formula</from>
-      <to>Unique rows: Fecha </to>
-      <enabled>N</enabled>
-    </hop>
-    <hop>
-      <from>Unique rows: Fecha </from>
-      <to>Insert / update Fecha</to>
+      <from>Buscar clave de cliente</from>
+      <to>Buscar clave de producto	</to>
       <enabled>Y</enabled>
     </hop>
     <hop>
-      <from>Formula</from>
-      <to>Unique rows: Producto</to>
-      <enabled>N</enabled>
-    </hop>
-    <hop>
-      <from>Unique rows: Producto</from>
-      <to>Insert / update Producto</to>
+      <from>Buscar clave de producto	</from>
+      <to>Buscar clave de categoría</to>
       <enabled>Y</enabled>
     </hop>
     <hop>
-      <from>Filter rows</from>
-      <to>Abort</to>
+      <from>Buscar clave de categoría</from>
+      <to>Buscar clave de fecha</to>
       <enabled>Y</enabled>
     </hop>
     <hop>
-      <from>Formula</from>
-      <to>Corregir RUC</to>
+      <from>Buscar clave de fecha</from>
+      <to>Verificar venta existente</to>
       <enabled>Y</enabled>
     </hop>
     <hop>
-      <from>Corregir RUC</from>
-      <to>Database lookup:cliente</to>
+      <from>Verificar venta existente</from>
+      <to>Validación de registros</to>
       <enabled>Y</enabled>
     </hop>
     <hop>
-      <from>Database lookup:producto</from>
-      <to>Database lookup:categoria</to>
+      <from>Validación de registros</from>
+      <to>Ventas validadas</to>
       <enabled>Y</enabled>
     </hop>
     <hop>
-      <from>Database lookup:categoria</from>
-      <to>Database lookup:fecha</to>
-      <enabled>Y</enabled>
-    </hop>
-    <hop>
-      <from>Database lookup:fecha</from>
-      <to>Database lookup:venta existente</to>
-      <enabled>Y</enabled>
-    </hop>
-    <hop>
-      <from>Database lookup:venta existente</from>
-      <to>Filter rows</to>
+      <from>Validación de registros</from>
+      <to>Abortar por inconsistencias</to>
       <enabled>Y</enabled>
     </hop>
   </order>
   <step>
-    <name>01 Leer ventas Excel</name>
+    <name>Extracción de ventas</name>
     <type>ExcelInput</type>
     <description>Excel encabezado B2:N2, fila datos B3; cada campo con nombre correcto.</description>
     <distribute>Y</distribute>
@@ -630,7 +610,17 @@
     <accept_field/>
     <accept_stepname/>
     <file>
+      <name>${VENTAS_FILE}</name>
+      <filemask/>
+      <exclude_filemask/>
+      <file_required>Y</file_required>
+      <include_subfolders>N</include_subfolders>
       <name>C:\Users\alexi\OneDrive\Documents\Universidad\Business Intelligence\Proyecto\Origenes\VentasDetalladaConProducto_Categoria.xlsx</name>
+      <filemask/>
+      <exclude_filemask/>
+      <file_required>N</file_required>
+      <include_subfolders>N</include_subfolders>
+      <name/>
       <filemask/>
       <exclude_filemask/>
       <file_required>N</file_required>
@@ -805,6 +795,174 @@
         <decimal/>
         <group/>
       </field>
+      <field>
+        <name>No_1</name>
+        <type>Number</type>
+        <length>-1</length>
+        <precision>-1</precision>
+        <trim_type>none</trim_type>
+        <repeat>N</repeat>
+        <format/>
+        <currency/>
+        <decimal/>
+        <group/>
+      </field>
+      <field>
+        <name>FECHA_1</name>
+        <type>String</type>
+        <length>-1</length>
+        <precision>-1</precision>
+        <trim_type>none</trim_type>
+        <repeat>N</repeat>
+        <format/>
+        <currency/>
+        <decimal/>
+        <group/>
+      </field>
+      <field>
+        <name>SERIE_1</name>
+        <type>String</type>
+        <length>-1</length>
+        <precision>-1</precision>
+        <trim_type>none</trim_type>
+        <repeat>N</repeat>
+        <format/>
+        <currency/>
+        <decimal/>
+        <group/>
+      </field>
+      <field>
+        <name>FACT_1</name>
+        <type>String</type>
+        <length>-1</length>
+        <precision>-1</precision>
+        <trim_type>none</trim_type>
+        <repeat>N</repeat>
+        <format/>
+        <currency/>
+        <decimal/>
+        <group/>
+      </field>
+      <field>
+        <name>AUT SRI_1</name>
+        <type>String</type>
+        <length>-1</length>
+        <precision>-1</precision>
+        <trim_type>none</trim_type>
+        <repeat>N</repeat>
+        <format/>
+        <currency/>
+        <decimal/>
+        <group/>
+      </field>
+      <field>
+        <name>RUC_1</name>
+        <type>Number</type>
+        <length>-1</length>
+        <precision>-1</precision>
+        <trim_type>none</trim_type>
+        <repeat>N</repeat>
+        <format/>
+        <currency/>
+        <decimal/>
+        <group/>
+      </field>
+      <field>
+        <name>CLIENTE_1</name>
+        <type>String</type>
+        <length>-1</length>
+        <precision>-1</precision>
+        <trim_type>none</trim_type>
+        <repeat>N</repeat>
+        <format/>
+        <currency/>
+        <decimal/>
+        <group/>
+      </field>
+      <field>
+        <name>PRODUCTO_1</name>
+        <type>String</type>
+        <length>-1</length>
+        <precision>-1</precision>
+        <trim_type>none</trim_type>
+        <repeat>N</repeat>
+        <format/>
+        <currency/>
+        <decimal/>
+        <group/>
+      </field>
+      <field>
+        <name>CANTIDAD_1</name>
+        <type>Number</type>
+        <length>-1</length>
+        <precision>-1</precision>
+        <trim_type>none</trim_type>
+        <repeat>N</repeat>
+        <format/>
+        <currency/>
+        <decimal/>
+        <group/>
+      </field>
+      <field>
+        <name>PRECIO_1</name>
+        <type>Number</type>
+        <length>-1</length>
+        <precision>-1</precision>
+        <trim_type>none</trim_type>
+        <repeat>N</repeat>
+        <format/>
+        <currency/>
+        <decimal/>
+        <group/>
+      </field>
+      <field>
+        <name>SUBTOTAL_1</name>
+        <type>Number</type>
+        <length>-1</length>
+        <precision>-1</precision>
+        <trim_type>none</trim_type>
+        <repeat>N</repeat>
+        <format/>
+        <currency/>
+        <decimal/>
+        <group/>
+      </field>
+      <field>
+        <name>IVA_1</name>
+        <type>Number</type>
+        <length>-1</length>
+        <precision>-1</precision>
+        <trim_type>none</trim_type>
+        <repeat>N</repeat>
+        <format/>
+        <currency/>
+        <decimal/>
+        <group/>
+      </field>
+      <field>
+        <name>TOTAL_1</name>
+        <type>Number</type>
+        <length>-1</length>
+        <precision>-1</precision>
+        <trim_type>none</trim_type>
+        <repeat>N</repeat>
+        <format/>
+        <currency/>
+        <decimal/>
+        <group/>
+      </field>
+      <field>
+        <name>CATEGORIA_1</name>
+        <type>String</type>
+        <length>-1</length>
+        <precision>-1</precision>
+        <trim_type>none</trim_type>
+        <repeat>N</repeat>
+        <format/>
+        <currency/>
+        <decimal/>
+        <group/>
+      </field>
     </fields>
     <sheets>
       <sheet>
@@ -841,13 +999,13 @@
       </output>
     </remotesteps>
     <GUI>
-      <xloc>48</xloc>
-      <yloc>240</yloc>
+      <xloc>208</xloc>
+      <yloc>48</yloc>
       <draw>Y</draw>
     </GUI>
   </step>
   <step>
-    <name>Abort</name>
+    <name>Abortar por inconsistencias</name>
     <type>Abort</type>
     <description/>
     <distribute>Y</distribute>
@@ -858,8 +1016,8 @@
       <schema_name/>
     </partitioning>
     <row_threshold>0</row_threshold>
-    <message>No se ha podido completar</message>
-    <always_log_rows>Y</always_log_rows>
+    <message>Validacion fallida: falta una dimension/venta existente o no coincide la categoria del Excel con dim_producto. No se modificaron las tablas de negocio.</message>
+    <always_log_rows>N</always_log_rows>
     <abort_option>ABORT</abort_option>
     <attributes/>
     <cluster_schema/>
@@ -870,13 +1028,13 @@
       </output>
     </remotesteps>
     <GUI>
-      <xloc>1248</xloc>
-      <yloc>336</yloc>
+      <xloc>416</xloc>
+      <yloc>368</yloc>
       <draw>Y</draw>
     </GUI>
   </step>
   <step>
-    <name>Corregir RUC</name>
+    <name>Normalización del RUC</name>
     <type>ReplaceString</type>
     <description/>
     <distribute>Y</distribute>
@@ -909,13 +1067,61 @@
       </output>
     </remotesteps>
     <GUI>
-      <xloc>496</xloc>
-      <yloc>80</yloc>
+      <xloc>848</xloc>
+      <yloc>48</yloc>
       <draw>Y</draw>
     </GUI>
   </step>
   <step>
-    <name>Database lookup:cliente</name>
+    <name>Buscar clave de categoría</name>
+    <type>DBLookup</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name/>
+    </partitioning>
+    <connection>DatawarehouseProyecto_Negrete</connection>
+    <cache>N</cache>
+    <cache_load_all>N</cache_load_all>
+    <cache_size>0</cache_size>
+    <lookup>
+      <schema>public</schema>
+      <table>dim_categoria</table>
+      <orderby/>
+      <fail_on_multiple>Y</fail_on_multiple>
+      <eat_row_on_failure>N</eat_row_on_failure>
+      <key>
+        <name>categoria_etl</name>
+        <field>nombre_categoria</field>
+        <condition>=</condition>
+        <name2/>
+      </key>
+      <value>
+        <name>id_categoria</name>
+        <rename>id_categoria_excel</rename>
+        <default/>
+        <type>Integer</type>
+      </value>
+    </lookup>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps>
+      <input>
+      </input>
+      <output>
+      </output>
+    </remotesteps>
+    <GUI>
+      <xloc>816</xloc>
+      <yloc>208</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+  <step>
+    <name>Buscar clave de cliente</name>
     <type>DBLookup</type>
     <description/>
     <distribute>Y</distribute>
@@ -957,13 +1163,13 @@
       </output>
     </remotesteps>
     <GUI>
-      <xloc>640</xloc>
+      <xloc>1008</xloc>
       <yloc>48</yloc>
       <draw>Y</draw>
     </GUI>
   </step>
   <step>
-    <name>Database lookup:fecha</name>
+    <name>Buscar clave de fecha</name>
     <type>DBLookup</type>
     <description/>
     <distribute>Y</distribute>
@@ -1005,13 +1211,13 @@
       </output>
     </remotesteps>
     <GUI>
-      <xloc>1056</xloc>
-      <yloc>96</yloc>
+      <xloc>608</xloc>
+      <yloc>208</yloc>
       <draw>Y</draw>
     </GUI>
   </step>
   <step>
-    <name>Database lookup:producto</name>
+    <name>Buscar clave de producto	</name>
     <type>DBLookup</type>
     <description/>
     <distribute>Y</distribute>
@@ -1038,14 +1244,14 @@
         <name2/>
       </key>
       <value>
-        <name>id_categoria</name>
-        <rename>id_categoria_producto</rename>
+        <name>id_producto</name>
+        <rename>id_producto</rename>
         <default/>
         <type>Integer</type>
       </value>
       <value>
-        <name>id_producto</name>
-        <rename>id_producto</rename>
+        <name>id_categoria</name>
+        <rename>id_categoria_producto</rename>
         <default/>
         <type>Integer</type>
       </value>
@@ -1059,13 +1265,79 @@
       </output>
     </remotesteps>
     <GUI>
-      <xloc>816</xloc>
-      <yloc>48</yloc>
+      <xloc>1008</xloc>
+      <yloc>208</yloc>
       <draw>Y</draw>
     </GUI>
   </step>
   <step>
-    <name>Filter rows</name>
+    <name>Verificar venta existente</name>
+    <type>DBLookup</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning>
+      <method>none</method>
+      <schema_name/>
+    </partitioning>
+    <connection>DatawarehouseProyecto_Negrete</connection>
+    <cache>N</cache>
+    <cache_load_all>N</cache_load_all>
+    <cache_size>0</cache_size>
+    <lookup>
+      <schema>public</schema>
+      <table>fact_ventas</table>
+      <orderby/>
+      <fail_on_multiple>Y</fail_on_multiple>
+      <eat_row_on_failure>N</eat_row_on_failure>
+      <key>
+        <name>serie_etl</name>
+        <field>serie</field>
+        <condition>=</condition>
+        <name2/>
+      </key>
+      <key>
+        <name>factura_etl</name>
+        <field>fact</field>
+        <condition>=</condition>
+        <name2/>
+      </key>
+      <key>
+        <name>AUT SRI</name>
+        <field>aut_sri</field>
+        <condition>=</condition>
+        <name2/>
+      </key>
+      <key>
+        <name>id_producto</name>
+        <field>id_producto</field>
+        <condition>=</condition>
+        <name2/>
+      </key>
+      <value>
+        <name>id_producto</name>
+        <rename>id_producto_fact</rename>
+        <default/>
+        <type>Integer</type>
+      </value>
+    </lookup>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps>
+      <input>
+      </input>
+      <output>
+      </output>
+    </remotesteps>
+    <GUI>
+      <xloc>416</xloc>
+      <yloc>208</yloc>
+      <draw>Y</draw>
+    </GUI>
+  </step>
+  <step>
+    <name>Validación de registros</name>
     <type>FilterRows</type>
     <description/>
     <distribute>Y</distribute>
@@ -1075,8 +1347,8 @@
       <method>none</method>
       <schema_name/>
     </partitioning>
-    <send_true_to>Insert/Update: fact_ventas</send_true_to>
-    <send_false_to>Abort</send_false_to>
+    <send_true_to>Ventas validadas</send_true_to>
+    <send_false_to>Abortar por inconsistencias</send_false_to>
     <compare>
       <condition>
         <negated>N</negated>
@@ -1090,21 +1362,37 @@
           <condition>
             <negated>N</negated>
             <operator>AND</operator>
-            <conditions>
-              <condition>
-                <negated>N</negated>
-                <leftvalue>id_producto</leftvalue>
-                <function>IS NOT NULL</function>
-                <rightvalue/>
-              </condition>
-              <condition>
-                <negated>N</negated>
-                <operator>AND</operator>
-                <leftvalue>id_fecha</leftvalue>
-                <function>IS NOT NULL</function>
-                <rightvalue/>
-              </condition>
-            </conditions>
+            <leftvalue>id_producto</leftvalue>
+            <function>IS NOT NULL</function>
+            <rightvalue/>
+          </condition>
+          <condition>
+            <negated>N</negated>
+            <operator>AND</operator>
+            <leftvalue>id_fecha</leftvalue>
+            <function>IS NOT NULL</function>
+            <rightvalue/>
+          </condition>
+          <condition>
+            <negated>N</negated>
+            <operator>AND</operator>
+            <leftvalue>id_categoria_excel</leftvalue>
+            <function>IS NOT NULL</function>
+            <rightvalue/>
+          </condition>
+          <condition>
+            <negated>N</negated>
+            <operator>AND</operator>
+            <leftvalue>id_categoria_producto</leftvalue>
+            <function>IS NOT NULL</function>
+            <rightvalue/>
+          </condition>
+          <condition>
+            <negated>N</negated>
+            <operator>AND</operator>
+            <leftvalue>id_categoria_excel</leftvalue>
+            <function>=</function>
+            <rightvalue>id_categoria_producto</rightvalue>
           </condition>
           <condition>
             <negated>N</negated>
@@ -1125,13 +1413,13 @@
       </output>
     </remotesteps>
     <GUI>
-      <xloc>1184</xloc>
-      <yloc>240</yloc>
+      <xloc>208</xloc>
+      <yloc>208</yloc>
       <draw>Y</draw>
     </GUI>
   </step>
   <step>
-    <name>Formula</name>
+    <name>Transformación de datos</name>
     <type>Formula</type>
     <description/>
     <distribute>N</distribute>
@@ -1182,230 +1470,13 @@
       </output>
     </remotesteps>
     <GUI>
-      <xloc>464</xloc>
-      <yloc>240</yloc>
+      <xloc>688</xloc>
+      <yloc>48</yloc>
       <draw>Y</draw>
     </GUI>
   </step>
   <step>
-    <name>Insert / update Fecha</name>
-    <type>InsertUpdate</type>
-    <description/>
-    <distribute>Y</distribute>
-    <custom_distribution/>
-    <copies>1</copies>
-    <partitioning>
-      <method>none</method>
-      <schema_name/>
-    </partitioning>
-    <connection>DatawarehouseProyecto_Negrete</connection>
-    <commit>100</commit>
-    <update_bypassed>N</update_bypassed>
-    <lookup>
-      <schema>public</schema>
-      <table>dim_fecha</table>
-      <key>
-        <name>id_fecha_etl</name>
-        <field>id_fecha</field>
-        <condition>=</condition>
-        <name2/>
-      </key>
-      <value>
-        <name>id_fecha</name>
-        <rename>id_fecha_etl</rename>
-        <update>N</update>
-      </value>
-      <value>
-        <name>fecha</name>
-        <rename>fecha_etl</rename>
-        <update>Y</update>
-      </value>
-      <value>
-        <name>dia</name>
-        <rename>dia_etl</rename>
-        <update>Y</update>
-      </value>
-      <value>
-        <name>mes</name>
-        <rename>mes_etl</rename>
-        <update>Y</update>
-      </value>
-      <value>
-        <name>anio</name>
-        <rename>anio_etl</rename>
-        <update>Y</update>
-      </value>
-    </lookup>
-    <attributes/>
-    <cluster_schema/>
-    <remotesteps>
-      <input>
-      </input>
-      <output>
-      </output>
-    </remotesteps>
-    <GUI>
-      <xloc>816</xloc>
-      <yloc>256</yloc>
-      <draw>Y</draw>
-    </GUI>
-  </step>
-  <step>
-    <name>Insert / update Producto</name>
-    <type>InsertUpdate</type>
-    <description/>
-    <distribute>Y</distribute>
-    <custom_distribution/>
-    <copies>1</copies>
-    <partitioning>
-      <method>none</method>
-      <schema_name/>
-    </partitioning>
-    <connection>DatawarehouseProyecto_Negrete</connection>
-    <commit>100</commit>
-    <update_bypassed>N</update_bypassed>
-    <lookup>
-      <schema>public</schema>
-      <table>dim_producto</table>
-      <key>
-        <name>producto_etl</name>
-        <field>nombre_producto</field>
-        <condition>=</condition>
-        <name2/>
-      </key>
-      <value>
-        <name>nombre_producto</name>
-        <rename>producto_etl</rename>
-        <update>N</update>
-      </value>
-    </lookup>
-    <attributes/>
-    <cluster_schema/>
-    <remotesteps>
-      <input>
-      </input>
-      <output>
-      </output>
-    </remotesteps>
-    <GUI>
-      <xloc>816</xloc>
-      <yloc>384</yloc>
-      <draw>Y</draw>
-    </GUI>
-  </step>
-  <step>
-    <name>Insert/Update: fact_ventas</name>
-    <type>InsertUpdate</type>
-    <description/>
-    <distribute>Y</distribute>
-    <custom_distribution/>
-    <copies>1</copies>
-    <partitioning>
-      <method>none</method>
-      <schema_name/>
-    </partitioning>
-    <connection>DatawarehouseProyecto_Negrete</connection>
-    <commit>100</commit>
-    <update_bypassed>N</update_bypassed>
-    <lookup>
-      <schema>public</schema>
-      <table>fact_ventas</table>
-      <key>
-        <name>serie_etl</name>
-        <field>serie</field>
-        <condition>=</condition>
-        <name2/>
-      </key>
-      <key>
-        <name>factura_etl</name>
-        <field>fact</field>
-        <condition>=</condition>
-        <name2/>
-      </key>
-      <key>
-        <name>AUT SRI</name>
-        <field>aut_sri</field>
-        <condition>=</condition>
-        <name2/>
-      </key>
-      <key>
-        <name>id_producto</name>
-        <field>id_producto</field>
-        <condition>=</condition>
-        <name2/>
-      </key>
-      <value>
-        <name>serie</name>
-        <rename>serie_etl</rename>
-        <update>N</update>
-      </value>
-      <value>
-        <name>fact</name>
-        <rename>factura_etl</rename>
-        <update>N</update>
-      </value>
-      <value>
-        <name>aut_sri</name>
-        <rename>AUT SRI</rename>
-        <update>N</update>
-      </value>
-      <value>
-        <name>id_producto</name>
-        <rename>id_producto</rename>
-        <update>N</update>
-      </value>
-      <value>
-        <name>id_cliente</name>
-        <rename>id_cliente</rename>
-        <update>Y</update>
-      </value>
-      <value>
-        <name>id_fecha</name>
-        <rename>id_fecha</rename>
-        <update>Y</update>
-      </value>
-      <value>
-        <name>cantidad</name>
-        <rename>CANTIDAD</rename>
-        <update>Y</update>
-      </value>
-      <value>
-        <name>precio</name>
-        <rename>PRECIO</rename>
-        <update>Y</update>
-      </value>
-      <value>
-        <name>subtotal</name>
-        <rename>SUBTOTAL</rename>
-        <update>Y</update>
-      </value>
-      <value>
-        <name>iva</name>
-        <rename>IVA</rename>
-        <update>Y</update>
-      </value>
-      <value>
-        <name>total</name>
-        <rename>TOTAL</rename>
-        <update>Y</update>
-      </value>
-    </lookup>
-    <attributes/>
-    <cluster_schema/>
-    <remotesteps>
-      <input>
-      </input>
-      <output>
-      </output>
-    </remotesteps>
-    <GUI>
-      <xloc>1104</xloc>
-      <yloc>336</yloc>
-      <draw>Y</draw>
-    </GUI>
-  </step>
-  <step>
-    <name>Select values</name>
+    <name>Selección de campos</name>
     <type>SelectValues</type>
     <description/>
     <distribute>Y</distribute>
@@ -1465,7 +1536,7 @@
         <rename/>
       </field>
       <field>
-        <name>CATEGORIA</name>
+        <name>categoria_etl</name>
         <rename/>
       </field>
       <select_unspecified>N</select_unspecified>
@@ -1503,23 +1574,6 @@
         <currency_symbol/>
         <storage_type/>
       </meta>
-      <meta>
-        <name>cantidad_etl</name>
-        <rename>cantidad_etl</rename>
-        <type>None</type>
-        <length>-2</length>
-        <precision>-2</precision>
-        <conversion_mask/>
-        <date_format_lenient>false</date_format_lenient>
-        <date_format_locale/>
-        <date_format_timezone/>
-        <lenient_string_to_number>false</lenient_string_to_number>
-        <encoding/>
-        <decimal_symbol/>
-        <grouping_symbol/>
-        <currency_symbol/>
-        <storage_type/>
-      </meta>
     </fields>
     <attributes/>
     <cluster_schema/>
@@ -1530,13 +1584,13 @@
       </output>
     </remotesteps>
     <GUI>
-      <xloc>320</xloc>
-      <yloc>240</yloc>
+      <xloc>528</xloc>
+      <yloc>48</yloc>
       <draw>Y</draw>
     </GUI>
   </step>
   <step>
-    <name>String operations</name>
+    <name>Limpieza de datos</name>
     <type>StringOperations</type>
     <description/>
     <distribute>Y</distribute>
@@ -1587,8 +1641,8 @@
         <remove_special_characters>none</remove_special_characters>
       </field>
       <field>
-        <in_stream_name>CANTIDAD</in_stream_name>
-        <out_stream_name>cantidad_etl</out_stream_name>
+        <in_stream_name>CATEGORIA</in_stream_name>
+        <out_stream_name>categoria_etl</out_stream_name>
         <trim_type>both</trim_type>
         <lower_upper>none</lower_upper>
         <padding_type>none</padding_type>
@@ -1609,128 +1663,14 @@
       </output>
     </remotesteps>
     <GUI>
-      <xloc>192</xloc>
-      <yloc>240</yloc>
-      <draw>Y</draw>
-    </GUI>
-  </step>
-  <step>
-    <name>Unique rows: Fecha </name>
-    <type>UniqueRowsByHashSet</type>
-    <description/>
-    <distribute>Y</distribute>
-    <custom_distribution/>
-    <copies>1</copies>
-    <partitioning>
-      <method>none</method>
-      <schema_name/>
-    </partitioning>
-    <store_values>N</store_values>
-    <reject_duplicate_row>Y</reject_duplicate_row>
-    <error_description>duplicados!!! en fecha</error_description>
-    <fields>
-      <field>
-        <name>fecha_etl</name>
-      </field>
-    </fields>
-    <attributes/>
-    <cluster_schema/>
-    <remotesteps>
-      <input>
-      </input>
-      <output>
-      </output>
-    </remotesteps>
-    <GUI>
-      <xloc>624</xloc>
-      <yloc>240</yloc>
-      <draw>Y</draw>
-    </GUI>
-  </step>
-  <step>
-    <name>Unique rows: Producto</name>
-    <type>UniqueRowsByHashSet</type>
-    <description/>
-    <distribute>Y</distribute>
-    <custom_distribution/>
-    <copies>1</copies>
-    <partitioning>
-      <method>none</method>
-      <schema_name/>
-    </partitioning>
-    <store_values>N</store_values>
-    <reject_duplicate_row>Y</reject_duplicate_row>
-    <error_description>duplicados!!! en producto</error_description>
-    <fields>
-      <field>
-        <name>producto_etl</name>
-      </field>
-    </fields>
-    <attributes/>
-    <cluster_schema/>
-    <remotesteps>
-      <input>
-      </input>
-      <output>
-      </output>
-    </remotesteps>
-    <GUI>
-      <xloc>608</xloc>
-      <yloc>368</yloc>
-      <draw>Y</draw>
-    </GUI>
-  </step>
-  <step>
-    <name>Database lookup:categoria</name>
-    <type>DBLookup</type>
-    <description/>
-    <distribute>Y</distribute>
-    <custom_distribution/>
-    <copies>1</copies>
-    <partitioning>
-      <method>none</method>
-      <schema_name/>
-    </partitioning>
-    <connection>DatawarehouseProyecto_Negrete</connection>
-    <cache>N</cache>
-    <cache_load_all>N</cache_load_all>
-    <cache_size>0</cache_size>
-    <lookup>
-      <schema>public</schema>
-      <table>dim_categoria</table>
-      <orderby/>
-      <fail_on_multiple>N</fail_on_multiple>
-      <eat_row_on_failure>N</eat_row_on_failure>
-      <key>
-        <name>CATEGORIA</name>
-        <field>nombre_categoria</field>
-        <condition>=</condition>
-        <name2/>
-      </key>
-      <value>
-        <name>id_producto</name>
-        <rename>id_categoria_excel</rename>
-        <default/>
-        <type>Integer</type>
-      </value>
-    </lookup>
-    <attributes/>
-    <cluster_schema/>
-    <remotesteps>
-      <input>
-      </input>
-      <output>
-      </output>
-    </remotesteps>
-    <GUI>
-      <xloc>960</xloc>
+      <xloc>368</xloc>
       <yloc>48</yloc>
       <draw>Y</draw>
     </GUI>
   </step>
   <step>
-    <name>Database lookup:venta existente</name>
-    <type>DBLookup</type>
+    <name>Ventas validadas</name>
+    <type>Dummy</type>
     <description/>
     <distribute>Y</distribute>
     <custom_distribution/>
@@ -1739,47 +1679,6 @@
       <method>none</method>
       <schema_name/>
     </partitioning>
-    <connection>DatawarehouseProyecto_Negrete</connection>
-    <cache>N</cache>
-    <cache_load_all>N</cache_load_all>
-    <cache_size>0</cache_size>
-    <lookup>
-      <schema>public</schema>
-      <table>fact_ventas</table>
-      <orderby/>
-      <fail_on_multiple>N</fail_on_multiple>
-      <eat_row_on_failure>N</eat_row_on_failure>
-      <key>
-        <name>serie_etl</name>
-        <field>serie</field>
-        <condition>=</condition>
-        <name2/>
-      </key>
-      <key>
-        <name>factura_etl</name>
-        <field>fact</field>
-        <condition>=</condition>
-        <name2/>
-      </key>
-      <key>
-        <name>AUT SRI</name>
-        <field>aut_sri</field>
-        <condition>=</condition>
-        <name2/>
-      </key>
-      <key>
-        <name>id_producto</name>
-        <field>id_producto</field>
-        <condition>=</condition>
-        <name2/>
-      </key>
-      <value>
-        <name>id_producto</name>
-        <rename>id_producto_fact</rename>
-        <default/>
-        <type>Integer</type>
-      </value>
-    </lookup>
     <attributes/>
     <cluster_schema/>
     <remotesteps>
@@ -1789,8 +1688,8 @@
       </output>
     </remotesteps>
     <GUI>
-      <xloc>1152</xloc>
-      <yloc>112</yloc>
+      <xloc>208</xloc>
+      <yloc>368</yloc>
       <draw>Y</draw>
     </GUI>
   </step>

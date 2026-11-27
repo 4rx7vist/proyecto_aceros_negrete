@@ -1,0 +1,8 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+  "name": "2592383f40cd99133512",
+  "displayName": "06 Cube",
+  "displayOption": "FitToPage",
+  "width": 1280,
+  "height": 720
+}

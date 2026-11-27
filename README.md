@@ -10,65 +10,23 @@
 
 **2026**
 
-# **Contenido**
+# Contenido
 
-[Introduccion [3](#introduccion)](#introduccion)
-
-[Objetivos [3](#objetivos)](#objetivos)
-
-[2.1. Objetivo general [3](#objetivo-general)](#objetivo-general)
-
-[2.2. Objetivos específicos [4](#objetivos-específicos)](#objetivos-específicos)
-
-[Procedimiento [4](#procedimiento)](#procedimiento)
-
-[3.1. Descripción del caso de negocio [4](#descripción-del-caso-de-negocio)](#descripción-del-caso-de-negocio)
-
-[3.2. Preguntas de negocio [4](#preguntas-de-negocio)](#preguntas-de-negocio)
-
-[3.3. Análisis de las fuentes de datos [5](#análisis-de-las-fuentes-de-datos)](#análisis-de-las-fuentes-de-datos)
-
-[3.4. Diseño del modelo multidimensional [6](#diseño-del-modelo-multidimensional)](#diseño-del-modelo-multidimensional)
-
-[Definición de la granularidad [7](#definición-de-la-granularidad)](#definición-de-la-granularidad)
-
-[Identificación de dimensiones [7](#_Toc246528365)](#_Toc246528365)
-
-[Identificación de hechos y medidas [7](#identificación-de-hechos-y-medidas)](#identificación-de-hechos-y-medidas)
-
-[Matriz de Bus [8](#matriz-de-bus)](#matriz-de-bus)
-
-[Esquema multidimensional resultante [8](#_Toc246528368)](#_Toc246528368)
-
-[3.5. Implementación del Data Warehouse [8](#implementación-del-data-warehouse)](#implementación-del-data-warehouse)
-
-[3.6. Desarrollo del proceso ETL [9](#desarrollo-del-proceso-etl)](#desarrollo-del-proceso-etl)
-
-[Extracción de datos [9](#_Toc246528371)](#_Toc246528371)
-
-[Transformación y limpieza de datos [9](#transformación-y-limpieza-de-datos)](#transformación-y-limpieza-de-datos)
-
-[Carga de datos [9](#carga-de-datos)](#carga-de-datos)
-
-[Automatización del proceso mediante Jobs [10](#automatización-del-proceso-mediante-jobs)](#automatización-del-proceso-mediante-jobs)
-
-[Validación de los datos cargados [10](#_Toc246528375)](#_Toc246528375)
-
-[3.7. Implementación del dashboard en Power BI [11](#implementación-del-dashboard-en-power-bi)](#implementación-del-dashboard-en-power-bi)
-
-[Conexión con el Data Warehouse [11](#_Toc246528377)](#_Toc246528377)
-
-[Modelo de relaciones [11](#modelo-de-relaciones)](#modelo-de-relaciones)
-
-[Medidas e indicadores [12](#_Toc246528379)](#_Toc246528379)
-
-[3.8. Resultados y respuestas a las preguntas de negocio [12](#resultados-y-respuestas-a-las-preguntas-de-negocio)](#resultados-y-respuestas-a-las-preguntas-de-negocio)
-
-[Conclusiones [13](#conclusiones)](#conclusiones)
-
-[Referencias Bibliograficas [14](#referencias-bibliograficas)](#referencias-bibliograficas)
-
-[Anexos [14](#_Toc246528383)](#_Toc246528383)
+- [Introducción](#introduccion)
+- [Objetivos](#objetivos)
+- [Procedimiento](#procedimiento)
+  - [Descripción del caso de negocio](#31-descripción-del-caso-de-negocio)
+  - [Preguntas de negocio](#32-preguntas-de-negocio)
+  - [Fuentes de datos](#33-análisis-de-las-fuentes-de-datos)
+  - [Modelo dimensional y granularidad](#34-diseño-del-modelo-multidimensional)
+  - [Implementación en PostgreSQL](#35-implementación-del-data-warehouse)
+  - [Proceso ETL](#36-desarrollo-del-proceso-etl)
+  - [Dashboard en Power BI](#37-implementación-del-dashboard-en-power-bi)
+  - [Resultados comerciales y análisis OLAP](#38-resultados-comerciales-y-análisis-olap)
+    - [Aplicación de operaciones OLAP](#381-aplicación-de-operaciones-olap)
+  - [Insights y recomendaciones](#39-insights-y-recomendaciones)
+- [Conclusiones](#conclusiones)
+- [Referencias bibliográficas](#referencias-bibliograficas)
 
 # Introduccion
 
@@ -76,7 +34,7 @@ Aceros Negrete es una empresa dedicada a la comercialización de materiales de c
 
 Actualmente, la empresa gestiona su inventario mediante hojas de cálculo de Microsoft Excel y procedimientos manuales de registro, actualización y verificación de existencias. Esta metodología dificulta la consulta oportuna de información, incrementa el tiempo operativo y genera riesgos de desabastecimiento. Asimismo, la falta de herramientas de análisis limita el aprovechamiento de los registros históricos de ventas, dificultando la identificación de los productos que generan mayores ingresos, los clientes más representativos y los períodos de mayor actividad comercial. Estas limitaciones pueden ocasionar pérdidas de oportunidades de venta y dificultades en la planificación del abastecimiento.
 
-Ante esta problemática, se propone implementar una solución de inteligencia de negocios (Business Intelligence) que permita centralizar, procesar y analizar la información comercial de la empresa. Para ello, se desarrolla un proceso de extracción, transformación y carga de datos (ETL) mediante Pentaho Data Integration, un Data Warehouse en PostgreSQL basado en un modelo multidimensional de tipo copo de nieve y un dashboard interactivo en Microsoft Power BI.
+Ante esta problemática, se propone una solución de inteligencia de negocios (Business Intelligence) para centralizar y analizar la información comercial. El proyecto reúne transformaciones en Pentaho Data Integration, un diseño de Data Warehouse en PostgreSQL basado en un modelo de tipo copo de nieve y un dashboard en Microsoft Power BI. El estado verificable de cada componente se detalla en el procedimiento.
 
 El modelo incorpora las dimensiones de clientes, productos, categorías y tiempo, permitiendo analizar el comportamiento comercial desde diferentes perspectivas y facilitando la identificación de los productos y categorías que generan mayores ingresos para la empresa.
 
@@ -124,9 +82,13 @@ A partir de las necesidades identificadas en Aceros Negrete, se establecieron la
 
 ## 3.3. Análisis de las fuentes de datos
 
+Las fuentes operativas son el registro de clientes y el detalle de ventas. La fuente de ventas incorpora una clasificación manual de productos por categoría, necesaria para el análisis comercial.
+
 Durante el análisis de las fuentes de información se identificaron diferencias en las denominaciones de los productos, lo que dificultó su correspondencia con las categorías comerciales. Por esta razón, se realizó una revisión y clasificación manual de aquellos productos que no presentaban una coincidencia directa, permitiendo complementar la información disponible y facilitar el análisis de las ventas por categoría.
 
 Esta actividad permitió enriquecer la dimensión de productos y establecer una clasificación comercial que facilita el análisis de los ingresos y las cantidades vendidas por categoría, respondiendo a las necesidades de información identificadas en Aceros Negrete.
+
+**Fuente de datos de clientes**
 
 | **Campo**              | **Descripción**                    |
 |------------------------|------------------------------------|
@@ -139,7 +101,7 @@ Esta actividad permitió enriquecer la dimensión de productos y establecer una 
 
 **Fuente de datos de ventas**
 
-La fuente de ventas contiene la información transaccional necesaria para construir la tabla de hechos y obtener los indicadores comerciales.
+La fuente de ventas contiene la información transaccional necesaria para construir la tabla de hechos y obtener los indicadores comerciales. El archivo enriquecido añade el campo `CATEGORIA` a los campos siguientes.
 
 | **Campo** | **Descripción**                         |
 |-----------|-----------------------------------------|
@@ -156,6 +118,7 @@ La fuente de ventas contiene la información transaccional necesaria para constr
 | Subtotal  | Importe antes de impuestos.             |
 | IVA       | Impuesto aplicado a la venta.           |
 | Total     | Importe total de la venta.              |
+| Categoría | Clasificación comercial del producto en el archivo enriquecido. |
 
 ## 3.4. Diseño del modelo multidimensional
 
@@ -163,15 +126,15 @@ Para el desarrollo de la solución de inteligencia de negocios se seleccionó un
 
 El modelo está conformado por las dimensiones Cliente, Producto, Fecha y Categoría. Las tres primeras se relacionan directamente con la tabla de hechos de ventas, mientras que la dimensión Categoría se relaciona con la dimensión Producto, estableciendo una jerarquía que permite analizar las ventas en diferentes niveles de detalle.
 
-Esta estructura facilita el análisis de los ingresos y cantidades vendidas por producto, categoría, cliente y período de tiempo, permitiendo responder a las preguntas de negocio establecidas por Aceros Negrete.
+La separación de Categoría y Producto evita repetir el nombre de la categoría en cada línea de venta y permite agrupar productos sin duplicar los importes de la tabla de hechos. Esta estructura facilita el análisis de ingresos y cantidades por producto, categoría, cliente y período de tiempo.
 
 ### Definición de la granularidad
 
-<span id="_Toc246528365" class="anchor"></span>La granularidad establece el nivel de detalle con el cual se almacenan los registros dentro de la tabla de hechos.
+La granularidad establece el nivel de detalle con el cual se almacenan los registros dentro de la tabla de hechos.
 
 Para el caso de Aceros Negrete, se definió una granularidad a nivel de detalle de venta, donde cada registro de la tabla fact_ventas representa una línea de venta de un producto dentro de un comprobante comercial, asociada a un cliente y una fecha determinada.
 
-Esta granularidad permite almacenar las cantidades, precios, subtotales, impuestos y valores totales correspondientes a cada producto vendido, facilitando el análisis individual y agregado de las ventas.
+Se eligió este nivel porque la fuente registra varios productos por comprobante. Permite sumar cantidades, subtotales, impuestos y totales sin perder el detalle por producto; el precio unitario no debe sumarse. Para contar facturas se identifican comprobantes distintos mediante `serie`, `fact` y `aut_sri`, en lugar de contar líneas de venta.
 
 ### Identificación de dimensiones
 
@@ -212,7 +175,7 @@ La matriz de Bus permite identificar las dimensiones que intervienen en el anál
 |------------------------|-------------|--------------|---------------|-----------|
 | Ventas                 | X           | X            | X\*           | X         |
 
-<span id="_Toc246528368" class="anchor"></span>\*La dimensión Categoría participa indirectamente en el proceso de ventas mediante su relación con la dimensión Producto.
+\*La dimensión Categoría participa indirectamente en el proceso de ventas mediante su relación con la dimensión Producto.
 
 El modelo multidimensional se encuentra orientado a un único proceso de negocio, permitiendo analizar los indicadores comerciales desde las perspectivas de clientes, productos, categorías y tiempo.
 
@@ -224,91 +187,48 @@ Las dimensiones Cliente, Producto y Fecha mantienen una relación directa con la
 
 El modelo permite organizar la información comercial, mantener la integridad referencial y facilitar el análisis de las ventas mediante diferentes niveles de agregación.
 
-![Esquema multidimensional de ventas con las dimensiones Cliente, Producto, Categoría y Fecha](media/image2.jpeg)
-
-Figura 1. Esquema multidimensional resultante
-
 ## 3.5. Implementación del Data Warehouse
 
-Para la implementación del Data Warehouse se utilizó PostgreSQL como sistema gestor de bases de datos relacional, alojado en un servidor remoto, debido a su capacidad para almacenar información estructurada y garantizar la integridad de los datos mediante restricciones y relaciones.
+La implementación documentada en PostgreSQL contiene las tablas `dim_cliente`, `dim_producto`, `dim_fecha` y `fact_ventas`. Usa claves primarias para cada tabla, identificadores autogenerados para clientes, productos y detalles de venta, y claves foráneas desde `fact_ventas` hacia las tres dimensiones presentes. Los importes y cantidades se almacenan como valores numéricos y la fecha como tipo `date`.
 
-La implementación comprende la creación de cuatro tablas dimensionales y una tabla de hechos dentro de la base de datos, estableciendo claves primarias, claves foráneas y tipos de datos adecuados para cada atributo.
-
-Las tablas dimensionales almacenan la información descriptiva de clientes, productos, categorías y fechas, mientras que la tabla de hechos concentra los registros transaccionales y las medidas utilizadas para el análisis comercial.
-
-Esta estructura constituye la base de almacenamiento para los procesos ETL desarrollados mediante Pentaho Data Integration y para la posterior conexión con Microsoft Power BI.
-
-La base de datos constituye la fuente de almacenamiento utilizada por los procesos ETL desarrollados mediante Pentaho Data Integration y por Microsoft Power BI para la generación de indicadores y visualizaciones comerciales.
+**Diferencia entre diseño e implementación documentada:** el modelo de copo de nieve requiere `dim_categoria` y `dim_producto.id_categoria`, pero estos elementos no constan en la definición de la base incluida en el proyecto. Por tanto, la implementación reproducible contiene únicamente tres dimensiones y la tabla de hechos. Antes de analizar categorías desde una base creada con esa definición, es necesario incorporar la dimensión, su relación con Producto y la carga correspondiente.
 
 ## 3.6. Desarrollo del proceso ETL
 
-<span id="_Toc246528371" class="anchor"></span>Como parte del enriquecimiento de la información comercial, se realizó un proceso complementario de clasificación de productos, mediante la revisión de sus denominaciones y la asignación de las categorías correspondientes. Esta actividad permitió establecer la relación entre los productos comercializados y su clasificación, facilitando el análisis de los ingresos y cantidades vendidas por categoría.
-
-Posteriormente, se asignaron manualmente las categorías correspondientes y se estableció la relación entre las dimensiones Producto y Categoría mediante el identificador id_categoria. Esta actividad permitió preparar la información para el análisis comercial por grupos de productos.
+El proceso ETL contempla una transformación de clientes y otra de validación de ventas. La clasificación de productos en categorías se preparó en la fuente de ventas enriquecida; la carga de categorías en PostgreSQL todavía no está documentada.
 
 ### Extracción de datos
 
-En la etapa de extracción se realiza la lectura de los archivos Excel correspondientes a clientes y ventas mediante los componentes de entrada de Pentaho Data Integration.
-
-Durante este proceso se identifican los campos necesarios para la construcción del modelo multidimensional, considerando los atributos descriptivos de los clientes y productos, las fechas de las transacciones y las medidas comerciales.
+La extracción lee las hojas de clientes y ventas. Las rutas de entrada deben configurarse en el entorno donde se ejecute Pentaho.
 
 ### Transformación y limpieza de datos
 
-La etapa de transformación tiene como finalidad adaptar los datos extraídos a la estructura definida en el Data Warehouse.
-
-Las operaciones consideradas dentro del proceso de transformación son:
-
-- Normalización de los formatos de fecha.
-
-- Conversión de los campos a sus respectivos tipos de datos.
-
-- Limpieza de espacios innecesarios en campos de texto.
-
-- Validación de valores nulos y registros duplicados.
-
-- Identificación de los productos y fechas correspondientes a las ventas.
-
-- Búsqueda de claves dimensionales mediante operaciones de Database Lookup.
-
-- Preparación de los registros para su incorporación a la tabla de hechos.
+La transformación de clientes limpia los textos, identifica registros únicos por identificación e inserta o actualiza `dim_cliente`. La transformación de ventas limpia y convierte campos, normaliza el RUC, consulta las claves de Cliente, Producto, Categoría y Fecha en PostgreSQL, verifica ventas existentes y separa los registros válidos de los que presentan inconsistencias.
 
 ### Carga de datos
 
-La etapa de carga consiste en incorporar los datos procesados a las tablas correspondientes del Data Warehouse en PostgreSQL desde el flujo de transformación de spoon.
+La transformación de clientes inserta o actualiza `dim_cliente`. El flujo de ventas documentado termina con la validación y **no carga** `dim_categoria`, `dim_producto`, `dim_fecha` ni `fact_ventas`. Para completar el proceso, primero deben cargarse las dimensiones y después las líneas de venta, respetando sus claves foráneas.
 
-Para este propósito, se organizaron dos transformaciones principales.
+### Ejecución y automatización
 
-La carga debe realizarse respetando las dependencias del modelo multidimensional, de manera que los registros dimensionales estén disponibles antes de insertar los registros de la tabla de hechos y las dime
-
-![Proceso ETL de limpieza de los datos de clientes en Pentaho](media/image3.png)
-
-Figura 2. Proceso ETL de limpieza de datos para datos de cliente
-
-![Proceso ETL de limpieza de los datos de ventas en Pentaho](media/image4.png)
-
-Figura 3. Proceso ETL de limpieza de datos para datos de ventas
-
-### Automatización del proceso mediante Jobs
-
-<span id="_Toc246528375" class="anchor"></span>Con la finalidad de facilitar la actualización periódica de la información del Data Warehouse, se diseñó un Job en Pentaho Spoon, este job permite coordinar la ejecución secuencial de las dos transformaciones, comenzando con el procesamiento de clientes y continuando con el procesamiento de productos, fechas y ventas.
-
-La automatización permite ejecutar el proceso desde un único punto y establecer rutas diferenciadas de finalización exitosa y gestión de errores.
-
-**Observación técnica:** el archivo Job recuperado establece la secuencia entre las dos transformaciones, pero no garantiza por sí mismo el orden interno de carga de las dimensiones y los hechos de la segunda transformación. Tampoco establece una programación periódica activa. Estos aspectos deben verificarse antes de utilizarlo para actualizaciones recurrentes en la empresa.
-
-### 
+No se ha documentado una programación periódica verificable. La ejecución secuencial y la carga de las dimensiones restantes y de los hechos siguen pendientes de completar; por ello todavía no puede afirmarse que el Data Warehouse se actualice automáticamente.
 
 ### Validación de los datos cargados
 
-Para comprobar la correcta ejecución del proceso ETL, se establecen mecanismos de validación mediante los registros de ejecución de Pentaho y consultas SQL sobre PostgreSQL.
+Una vez completada la carga, se deben contrastar los registros leídos, rechazados y escritos en el log de Pentaho con los conteos e importes de PostgreSQL. La siguiente consulta permite obtener una primera comparación; sus resultados **no se han verificado** contra una instancia activa en esta revisión:
 
-Los criterios de validación comprenden la cantidad de registros cargados, la ausencia de errores durante la ejecución, la integridad referencial entre las dimensiones y la tabla de hechos, y la correspondencia de los importes respecto a las fuentes originales.
+```sql
+SELECT COUNT(*) AS lineas_venta,
+       COUNT(DISTINCT (serie, fact, aut_sri)) AS facturas,
+       ROUND(SUM(subtotal)::numeric, 2) AS ingresos_sin_iva
+FROM public.fact_ventas;
+```
 
-Puedes utilizar las siguientes consultas para obtener las evidencias.
+También deben comprobarse claves dimensionales ausentes, duplicados de la línea de venta y diferencias frente al Excel de origen. Los valores de referencia calculados sobre ese Excel se presentan en la sección 3.8.
 
 ## 3.7. Implementación del dashboard en Power BI
 
-<span id="_Toc246528377" class="anchor"></span>Dentro de Power BI se establecieron relaciones de cardinalidad uno a muchos (1:N), permitiendo que cada registro dimensional se encuentre asociado con múltiples registros de la tabla de hechos o de la dimensión correspondiente.
+El dashboard en Power BI presenta vistas de productos, categorías y clientes, además de las relaciones del modelo. El análisis OLAP añade seis páginas para explorar la información desde diferentes perspectivas; se describen en la sección 3.8.1. La conexión y actualización con una instancia activa de PostgreSQL no se probaron durante esta revisión.
 
 Las dimensiones Cliente, Producto y Fecha se relacionan directamente con la tabla de hechos, mientras que la dimensión Categoría se relaciona con la dimensión Producto. Las relaciones presentan una cardinalidad uno a muchos, facilitando la propagación de filtros hacia los registros de ventas.
 
@@ -323,37 +243,15 @@ Estas relaciones permiten aplicar filtros sobre las dimensiones y obtener los va
 
 ### Conexión con el Data Warehouse
 
-La conexión entre Power BI y el Data Warehouse se establece mediante el conector de PostgreSQL, utilizando los parámetros correspondientes al servidor y la base de datos.
-
-Una vez establecida la conexión, se incorporan las tablas dimensionales y la tabla de hechos necesarias para construir el modelo semántico y realizar el análisis de la información comercial.
-
-![Dashboard de ingresos por productos y categorías](media/image5.png)
-
-Figura 4. Dashboard correspondiente a la Pregunta 1
-
-![Dashboard del comportamiento de ventas por día de la semana](media/image6.png)
-
-Figura 5. Dashboard correspondiente a la pregunta 3
+La solución contempla el conector de PostgreSQL para incorporar las dimensiones y la tabla de hechos al modelo semántico de Power BI. Antes de actualizarlo desde una base creada con la definición entregada, debe resolverse la ausencia de `dim_categoria` y `dim_producto.id_categoria` indicada en la sección 3.5.
 
 ### Modelo de relaciones
 
-Dentro de Power BI se establecen relaciones de cardinalidad uno a muchos (1:N), permitiendo que cada registro dimensional se encuentre asociado con múltiples registros de la tabla de hechos.
-
-| **Tabla origen** | **Tabla destino** | **Campo de relación** | **Cardinalidad** |
-|------------------|-------------------|-----------------------|------------------|
-| dim_cliente      | fact_ventas       | id_cliente            | 1:N              |
-| dim_producto     | fact_ventas       | id_producto           | 1:N              |
-| dim_fecha        | fact_ventas       | id_fecha              | 1:N              |
-
-Las relaciones permiten que los filtros aplicados sobre las dimensiones se propaguen hacia la tabla de hechos, facilitando el análisis de los indicadores comerciales según los productos vendidos, los clientes compradores y los períodos de tiempo seleccionados.
-
-![Modelo de relaciones entre las tablas del Data Warehouse en Power BI](media/image7.png)
-
-<span id="_Toc246528379" class="anchor"></span>Figura 6. Esquema de relaciones planteado en Power BI
+Las relaciones uno a muchos de la tabla anterior permiten que los filtros de Cliente, Producto, Categoría y Fecha desglosen las medidas de ventas según la pregunta de negocio.
 
 ### Medidas e indicadores
 
-- Para facilitar el análisis de las ventas se plantean indicadores clave de desempeño (KPI), orientados a medir el comportamiento comercial de Aceros Negrete.
+Los indicadores comerciales se definen sobre las líneas de venta. En los resultados siguientes, **ingresos** significa `SUM(subtotal)`, es decir, ventas antes del IVA.
 
 | **Indicador**             | **Descripción**                                                       |
 |---------------------------|-----------------------------------------------------------------------|
@@ -365,49 +263,98 @@ Las relaciones permiten que los filtros aplicados sobre las dimensiones se propa
 | Participación de ingresos | Porcentaje de ingresos generado por un producto, categoría o cliente. |
 | Ticket promedio           | Importe promedio por factura.                                         |
 
-## 3.8. Resultados y respuestas a las preguntas de negocio
+## 3.8. Resultados comerciales y análisis OLAP
 
-En este apartado se presentan los resultados obtenidos mediante el análisis de la información comercial almacenada en el Data Warehouse y visualizada en Power BI.
+**Fuente y método.** Los resultados de esta sección se recalcularon desde la hoja de ventas clasificada por categoría. Contiene **1.276 líneas de venta** del **5 de octubre al 6 de noviembre de 2026**; se identificaron **289 comprobantes**, **158 compradores**, **550 productos vendidos** y **27 categorías**. Se sumó `SUBTOTAL` como ingreso sin IVA: **USD 15.360,39**. Los compradores se agruparon por RUC y, cuando este faltaba, por nombre. Estas cifras **no se han contrastado con `fact_ventas` en PostgreSQL**.
 
-**Análisis de productos y categorías**
+### Productos y categorías
 
-Pregunta de negocio: **¿Qué productos y categorías generan la mayor parte de los ingresos y cuáles se venden poco?**
+La categoría **Materiales Diversos** generó **USD 2.447,08 (15,93 %)**; le siguieron **Instalaciones y Acabados**, con **USD 2.381,82 (15,51 %)**, y **T. Cuadrada**, con **USD 2.154,36 (14,03 %)**. Juntas representaron **45,46 %** de los ingresos del período. El producto con mayor ingreso fue **VAR. CONSTRUCCION 12 UNIDAD**, con **USD 1.262,68 (8,22 %)**. Entre los de menor volumen figura **TORNILLO MILIMETRICO 4mm.**, con **una unidad** y **USD 0,09** de ingreso; una venta aislada no permite concluir por sí sola que el artículo deba retirarse.
 
-Mediante el análisis de los ingresos y las cantidades vendidas por producto y categoría, se busca identificar los artículos con mayor participación comercial, así como aquellos que presentan un menor volumen de ventas.
+### Clientes y concentración
 
-Estos resultados permiten orientar las decisiones relacionadas con la priorización de productos, planificación de compras y abastecimiento.
+Los **cinco compradores de mayor ingreso** aportaron **USD 4.802,52**, equivalentes al **31,27 %** del subtotal total; el primero concentró **10,10 %**. Esto permite identificar una cartera prioritaria para seguimiento comercial sin atribuir toda la facturación a un solo cliente.
 
-Resultados pendientes de incorporar: nombre del producto más vendido, categoría con mayores ingresos, porcentaje de participación y productos con menor volumen de ventas.
+### 3.8.1. Aplicación de operaciones OLAP
 
-**Análisis de clientes**
+El análisis OLAP en Power BI contiene un resumen comercial y seis páginas dedicadas a operaciones multidimensionales. El modelo semántico relaciona Cliente, Producto, Categoría y Fecha con `fact_ventas`, y define medidas de ingresos sin IVA, unidades vendidas, facturas, clientes activos y ticket promedio. Estas operaciones cambian la perspectiva de consulta y los filtros; no modifican las líneas de venta.
 
-Pregunta de negocio: **¿Quiénes son nuestros mejores clientes y qué tan concentradas están las ventas en ellos?**
+#### 3.8.1.1. Roll-up
 
-Mediante el análisis de los ingresos generados por cada cliente, se busca identificar a los compradores más representativos para la empresa y determinar el porcentaje de ingresos concentrado en un grupo reducido de clientes.
+La página **01 Roll-up** usa la jerarquía `Año → Trimestre → Mes → Día` de `dim_fecha`. Un gráfico permite subir de ingresos diarios a totales mensuales, trimestrales o anuales, y una matriz muestra ingresos y unidades por año, trimestre y mes. La agregación ayuda a comparar diferentes niveles del calendario comercial.
 
-Esta información permite identificar clientes estratégicos, orientar acciones de fidelización y evaluar el grado de dependencia comercial de la empresa.
+![Página Roll-up con jerarquía temporal de ingresos y matriz de totales](media/olap/figura11-roll-up.png)
 
-Resultados pendientes de incorporar: clientes con mayores ingresos, importe generado y porcentaje de concentración de ventas.
+Figura 11. Aplicación de Roll-up mediante la agregación temporal de los ingresos.
 
-**Análisis temporal de ventas**
+#### 3.8.1.2. Drill-down
 
-Pregunta de negocio: **¿Cómo se comportan las ventas en el tiempo, por día de la semana, y cuándo se concentran?**
+La página **02 Drill-down** presenta una jerarquía `Categoría → Producto` en un gráfico y una matriz. Al expandir una categoría se observan los productos que aportan sus ingresos, unidades y facturas. Esta operación responde a la primera pregunta de negocio: el análisis de la fuente sitúa a **Materiales Diversos** en **USD 2.447,08** y al producto **VAR. CONSTRUCCION 12 UNIDAD** en **USD 1.262,68** para todo el período.
 
-El análisis temporal permite evaluar la evolución de las ventas durante los períodos registrados, identificando fluctuaciones, tendencias y momentos de mayor actividad comercial.
+![Página Drill-down con categorías expandibles para consultar productos](media/olap/figura12-drill-down.png)
 
-Esta información contribuye a la planificación de recursos, compras y estrategias comerciales de acuerdo con el comportamiento de la demanda.
+Figura 12. Aplicación de Drill-down mediante el desglose de categorías y productos.
 
-Resultados pendientes de incorporar: mes con mayores ingresos, semana de mayor actividad, día de la semana más representativo y comportamiento general de las ventas.
+#### 3.8.1.3. Slice
+
+La página **03 Slice** contiene un segmentador de categoría. Seleccionar, por ejemplo, **Materiales Diversos** restringe las tarjetas de ingresos, facturas y clientes activos, así como la evolución mensual y la tabla de clientes, a los productos de esa categoría. Así puede evaluarse un segmento comercial sin alterar el conjunto original.
+
+![Página Slice con segmentador de categoría, indicadores y evolución mensual](media/olap/figura13-slice.png)
+
+Figura 13. Página Slice con segmentador de categoría e indicadores vinculados.
+
+#### 3.8.1.4. Dice
+
+La página **04 Dice** combina segmentadores de **Categoría, Cliente y Año**. Los gráficos y tarjetas muestran solo el subconjunto seleccionado: ingresos, facturas, ticket promedio, unidades por categoría y producto, y evolución mensual. Por ejemplo, permite estudiar las compras de un cliente en un año para una categoría específica y comparar sus preferencias con otros segmentos.
+
+![Página Dice con filtros de categoría, año y cliente](media/olap/figura14-dice.png)
+
+Figura 14. Página Dice para combinar filtros de categoría, año y cliente.
+
+#### 3.8.1.5. Pivot
+
+La página **05 Pivot** contiene dos matrices con la misma medida de ingresos: una coloca categorías en filas y períodos en columnas; la otra coloca períodos en filas y categorías en columnas. El intercambio facilita comparar la contribución de cada categoría entre períodos sin cambiar los importes subyacentes.
+
+![Página Pivot con dos matrices que intercambian categorías y períodos](media/olap/figura15-pivot.png)
+
+Figura 15. Aplicación de Pivot mediante el intercambio de Categoría y Tiempo.
+
+#### 3.8.1.6. Cube
+
+La página **06 Cube** combina categorías en filas, año y trimestre en columnas, e ingresos y unidades vendidas como medidas. También permite filtrar por cliente y año. Los subtotales y el total general forman un **cubo lógico** en el modelo semántico de Power BI; el proyecto no incluye un servidor OLAP independiente.
+
+![Página Cube con matriz de categorías por año y trimestre, ingresos y unidades](media/olap/figura16-cube.png)
+
+Figura 16. Análisis multidimensional mediante Cube con categorías, clientes y períodos.
+
+#### 3.8.1.7. Síntesis del análisis OLAP
+
+| Operación | Aplicación en Aceros Negrete | Decisión que apoya |
+|-----------|------------------------------|--------------------|
+| Roll-up | Agregar ventas de día a mes, trimestre y año. | Planificar según la evolución temporal. |
+| Drill-down | Desglosar categorías en productos. | Identificar artículos de mayor y menor contribución. |
+| Slice | Seleccionar una categoría. | Evaluar un segmento comercial específico. |
+| Dice | Combinar categoría, cliente y año. | Analizar patrones de compra de un subconjunto. |
+| Pivot | Intercambiar categoría y período entre filas y columnas. | Comparar ingresos desde dos perspectivas. |
+| Cube | Cruzar categoría, año y trimestre con ingresos y unidades. | Examinar simultáneamente varias dimensiones y medidas. |
+
+La actualización del análisis OLAP desde PostgreSQL requiere incorporar la dimensión Categoría y su relación con Producto, según se explica en la sección 3.5. No se comprobaron los resultados mediante una actualización en vivo de Power BI.
+
+## 3.9. Insights y recomendaciones
+
+| Insight del período | Recomendación para Aceros Negrete |
+|---------------------|-----------------------------------|
+| Tres categorías concentran 45,46 % del ingreso. | Revisar disponibilidad y márgenes de esas categorías antes de ajustar compras o niveles mínimos de stock. |
+| Cinco compradores generan 31,27 % del ingreso. | Dar seguimiento comercial a ese grupo y medir periódicamente la concentración para anticipar una posible pérdida de ventas. |
+| Algunos productos registraron solo una unidad vendida. | Revisar su rotación en un período más largo y junto con existencias y margen antes de reducir el surtido. |
+
+Estas recomendaciones son preliminares: el período analizado cubre unas cinco semanas y no incluye márgenes ni existencias actuales.
 
 # Conclusiones
 
-El desarrollo de la solución de inteligencia de negocios para Aceros Negrete permitió abordar la necesidad de aprovechar la información histórica de ventas para mejorar la toma de decisiones comerciales. Mediante la centralización de los datos en un Data Warehouse y la automatización del proceso de extracción, transformación y carga, se estableció una alternativa a la consulta manual de archivos Excel, facilitando el acceso a información organizada y reduciendo la necesidad de realizar análisis manuales.
+El análisis de ventas identifica categorías y productos de mayor ingreso y cuantifica la concentración de compradores. El modelo dimensional y el dashboard ofrecen una estructura para profundizar en estos resultados desde distintas perspectivas.
 
-La implementación del dashboard en Power BI proporciona a la empresa una herramienta para identificar los productos y categorías que generan mayores ingresos, así como aquellos que presentan un menor volumen de ventas. Esta información resulta especialmente útil para orientar las decisiones de compra, priorizar el abastecimiento de productos de mayor demanda y evitar destinar recursos innecesarios a productos con menor movimiento comercial.
-
-Asimismo, el análisis de clientes permite identificar a los compradores más representativos y evaluar la concentración de los ingresos, proporcionando información para establecer estrategias de fidelización y reconocer posibles riesgos de dependencia comercial. Por otra parte, el análisis temporal de las ventas facilita la identificación de los días, semanas y meses de mayor actividad, contribuyendo a una mejor planificación de las compras y los recursos operativos de la empresa.
-
-Finalmente, la solución desarrollada permite que Aceros Negrete aproveche sus propios datos como un recurso estratégico, pasando de una gestión principalmente manual a un enfoque de toma de decisiones basado en información comercial. Aunque el alcance actual se concentra en el análisis de ventas, el modelo implementado establece una base para incorporar posteriormente información de existencias, alertas de stock mínimo y necesidades de reabastecimiento, contribuyendo a resolver de manera progresiva la problemática original del negocio.
+La implementación todavía no demuestra una carga completa y automática del Data Warehouse: falta incorporar Categoría en la definición de la base, cargar las dimensiones y los hechos, y programar la ejecución. También se deben conciliar los resultados de PostgreSQL con las **1.276 líneas de venta** y los **USD 15.360,39** de la fuente antes de presentarlos como cifras verificadas del Data Warehouse.
 
 # Referencias Bibliograficas
 
@@ -417,26 +364,6 @@ Finalmente, la solución desarrollada permite que Aceros Negrete aproveche sus p
 
 3.  Caizapanta, E., Pallo, B., Sotomayor, A., & Torres, F. (2026). *Aceros Negrete: Modelo dimensional para Business Intelligence* \[Presentación académica\]. Escuela Politécnica Nacional.
 
-4.  Microsoft. (s. f.-b). *Conector de Power Query para PostgreSQL*. Microsoft Learn. [https://learn.microsoft.com/es-es/power-query/connectors/postgresql](https://learn.microsoft.com/es-es/power-query/connectors/postgresql?utm_source=chatgpt.com)
+4.  Microsoft. (s. f.-b). *Conector de Power Query para PostgreSQL*. Microsoft Learn.
 
-5.  Microsoft. (s. f.-c). *Creación y administración de relaciones en Power BI Desktop*. Microsoft Learn. [https://learn.microsoft.com/es-es/power-bi/transform-model/desktop-create-and-manage-relationships](https://learn.microsoft.com/es-es/power-bi/transform-model/desktop-create-and-manage-relationships?utm_source=chatgpt.com)
-
-# 
-
-# Anexos
-
-![Informe de Power BI con categorías de productos](media/image8.png)
-
-Figura 7. Implementación de categorías con mayor generalización dentro del informe en productos y categorías
-
-![Informe de Power BI con categorías y productos en octubre](media/image9.png)
-
-Figura 8. Implementación de categorías y productos en los primeros meses de octubre
-
-![Informe de Power BI con mejores clientes y ventas acumuladas](media/image10.png)
-
-Figura 9. Implementación de mejores clientes y total de ventas acumulados en los primeros meses de octubre
-
-![Informe de Power BI con el comportamiento de ventas en octubre](media/image11.png)
-
-Figura 10. Implementación del comportamiento de ventas en los primeros meses de octubre
+5.  Microsoft. (s. f.-c). *Creación y administración de relaciones en Power BI Desktop*. Microsoft Learn.

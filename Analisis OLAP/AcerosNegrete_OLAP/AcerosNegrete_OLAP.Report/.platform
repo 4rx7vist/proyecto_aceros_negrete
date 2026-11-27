@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "AcerosNegrete_OLAP"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "4889975f-d211-45d5-a6d1-31e235d41175"
+  }
+}

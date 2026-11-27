@@ -1,0 +1,10 @@
+expression Servidor = "ep-square-lake-b4s9rezv-pooler.c-6.us-east-2.aws.neon.tech:5432" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 7c5e2304-edd1-59c1-b210-0b97fe13683e
+
+	annotation PBI_ResultType = Text
+
+expression BaseDatos = "Aceros_Negrete_DB" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: e8e53952-c2d8-5d56-90e2-00ccef23cd29
+
+	annotation PBI_ResultType = Text
+

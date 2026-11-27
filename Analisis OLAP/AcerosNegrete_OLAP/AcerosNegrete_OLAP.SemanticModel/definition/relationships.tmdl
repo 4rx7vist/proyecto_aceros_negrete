@@ -1,0 +1,16 @@
+relationship 808671b7-70bc-5654-9382-673755016341
+	fromColumn: fact_ventas.id_cliente
+	toColumn: dim_cliente.id_cliente
+
+relationship 062fa653-a34d-5a00-9e87-e12d3c9cf381
+	fromColumn: fact_ventas.id_fecha
+	toColumn: dim_fecha.id_fecha
+
+relationship eb268657-dd5e-533a-9936-4cac6b41e628
+	fromColumn: fact_ventas.id_producto
+	toColumn: dim_producto.id_producto
+
+relationship 8b264f9b-6ac7-555b-9529-831670e71bab
+	fromColumn: dim_producto.id_categoria
+	toColumn: dim_categoria.id_categoria
+

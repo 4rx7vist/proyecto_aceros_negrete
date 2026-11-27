@@ -1,0 +1,99 @@
+table dim_fecha
+	lineageTag: ef4f8cc9-6c4b-5678-98eb-2ab6ec3cc787
+
+	column id_fecha
+		dataType: int64
+		isHidden
+		lineageTag: d24ab8a5-90e5-55e7-aa1c-32bb1ae1c625
+		summarizeBy: none
+		sourceColumn: id_fecha
+
+	column fecha
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		lineageTag: c72b64a0-2cd4-558a-bd17-554bda55b69b
+		summarizeBy: none
+		sourceColumn: fecha
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column dia
+		dataType: int64
+		lineageTag: ca60ac6c-b484-5f55-8bfb-975a8fa941b6
+		summarizeBy: none
+		sourceColumn: dia
+
+	column mes
+		dataType: int64
+		lineageTag: 5b0725c6-a872-5cf7-be83-91e2474519be
+		summarizeBy: none
+		sourceColumn: mes
+
+	column anio
+		dataType: int64
+		lineageTag: e6bec484-04f9-5ed0-b577-54a4c1011db4
+		summarizeBy: none
+		sourceColumn: anio
+
+	column trimestre
+		dataType: string
+		lineageTag: 37befdfa-6fa3-5d7d-8b84-41288cc12c9b
+		summarizeBy: none
+		sourceColumn: trimestre
+
+	column periodo
+		dataType: string
+		lineageTag: 96c605d5-10f2-505a-be53-fed9d7caa108
+		summarizeBy: none
+		sourceColumn: periodo
+
+	column orden_dia_semana
+		dataType: int64
+		isHidden
+		lineageTag: bb8a9ddc-a42c-53db-be3c-4b5b5cb89fde
+		summarizeBy: none
+		sourceColumn: orden_dia_semana
+
+	column dia_semana
+		dataType: string
+		lineageTag: 688dd303-2323-5c9c-ae56-615fbe34c0e4
+		summarizeBy: none
+		sourceColumn: dia_semana
+		sortByColumn: orden_dia_semana
+
+	hierarchy 'Calendario comercial'
+		lineageTag: 08796666-f41c-5fea-bbdb-dce37fdb282a
+
+		level Año
+			lineageTag: 79c24a21-9951-59cf-a748-917c737a1be2
+			column: anio
+
+		level Trimestre
+			lineageTag: 149df3e0-7993-5ff4-a404-6c2eef5626ed
+			column: trimestre
+
+		level Mes
+			lineageTag: 7aeeb154-30d6-591c-bc44-ea4322b53f85
+			column: mes
+
+		level Día
+			lineageTag: 14e54294-ef61-5c02-bfa3-cc3957ead1e0
+			column: fecha
+
+	partition dim_fecha = m
+		mode: import
+		source =
+				let
+				    Fuente = PostgreSQL.Database(Servidor, BaseDatos, [CreateNavigationProperties=false]),
+				    Tabla = Fuente{[Schema="public",Item="dim_fecha"]}[Data],
+				    Columnas = Table.SelectColumns(Tabla, {"id_fecha", "fecha", "dia", "mes", "anio"}),
+				    Tipos = Table.TransformColumnTypes(Columnas, {{"id_fecha", Int64.Type}, {"fecha", type date}, {"dia", Int64.Type}, {"mes", Int64.Type}, {"anio", Int64.Type}}),
+				    Trimestre = Table.AddColumn(Tipos, "trimestre", each "T" & Text.From(Date.QuarterOfYear([fecha])), type text),
+				    Periodo = Table.AddColumn(Trimestre, "periodo", each Date.ToText([fecha], "yyyy-MM", "es-EC"), type text),
+				    Orden = Table.AddColumn(Periodo, "orden_dia_semana", each Date.DayOfWeek([fecha], Day.Monday)+1, Int64.Type),
+				    DiaSemana = Table.AddColumn(Orden, "dia_semana", each {"Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"}{[orden_dia_semana]-1}, type text)
+				in
+				    DiaSemana
+
+	annotation PBI_ResultType = Table
+

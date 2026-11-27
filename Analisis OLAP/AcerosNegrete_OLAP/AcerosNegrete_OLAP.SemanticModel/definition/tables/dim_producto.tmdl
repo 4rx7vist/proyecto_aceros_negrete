@@ -1,0 +1,36 @@
+table dim_producto
+	lineageTag: 1d0ce4e8-0044-573b-8247-5367d39861cf
+
+	column id_producto
+		dataType: int64
+		isHidden
+		lineageTag: 9c33222e-6060-5209-934b-51f4d3769123
+		summarizeBy: none
+		sourceColumn: id_producto
+
+	column nombre_producto
+		dataType: string
+		lineageTag: 7061111c-5425-5889-9678-8c441c18f771
+		summarizeBy: none
+		sourceColumn: nombre_producto
+
+	column id_categoria
+		dataType: int64
+		isHidden
+		lineageTag: 597f4977-3bc0-531f-a1ed-5b8d009e708f
+		summarizeBy: none
+		sourceColumn: id_categoria
+
+	partition dim_producto = m
+		mode: import
+		source =
+				let
+				    Fuente = PostgreSQL.Database(Servidor, BaseDatos, [CreateNavigationProperties=false]),
+				    Tabla = Fuente{[Schema="public",Item="dim_producto"]}[Data],
+				    Columnas = Table.SelectColumns(Tabla, {"id_producto", "nombre_producto", "id_categoria"}),
+				    Tipos = Table.TransformColumnTypes(Columnas, {{"id_producto", Int64.Type}, {"nombre_producto", type text}, {"id_categoria", Int64.Type}})
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table
+
