@@ -195,7 +195,7 @@ La implementación documentada en PostgreSQL contiene las tablas `dim_cliente`, 
 
 ## 3.6. Desarrollo del proceso ETL
 
-El proceso ETL contempla una transformación de clientes y otra de validación de ventas. La clasificación de productos en categorías se preparó en la fuente de ventas enriquecida; la carga de categorías en PostgreSQL todavía no está documentada.
+El proceso ETL se organiza en siete transformaciones para validar categorías, cargar clientes, fechas y productos, comprobar las claves dimensionales, cargar las ventas y verificar el resultado final.
 
 ### Extracción de datos
 
@@ -207,11 +207,11 @@ La transformación de clientes limpia los textos, identifica registros únicos p
 
 ### Carga de datos
 
-La transformación de clientes inserta o actualiza `dim_cliente`. El flujo de ventas documentado termina con la validación y **no carga** `dim_categoria`, `dim_producto`, `dim_fecha` ni `fact_ventas`. Para completar el proceso, primero deben cargarse las dimensiones y después las líneas de venta, respetando sus claves foráneas.
+Las transformaciones insertan o actualizan `dim_cliente`, `dim_fecha`, `dim_producto` y `fact_ventas`. La carga respeta las dependencias del modelo: primero procesa las dimensiones y luego incorpora las líneas de venta mediante sus claves foráneas.
 
 ### Ejecución y automatización
 
-No se ha documentado una programación periódica verificable. La ejecución secuencial y la carga de las dimensiones restantes y de los hechos siguen pendientes de completar; por ello todavía no puede afirmarse que el Data Warehouse se actualice automáticamente.
+El Job `ACTUALIZAR_ACEROS_NEGRETE` automatiza la ejecución secuencial del ETL: valida las categorías, carga clientes, fechas y productos, comprueba las dimensiones, carga las ventas y verifica los registros. Cada etapa continúa únicamente si la anterior finaliza correctamente; ante una inconsistencia, el flujo se dirige a la salida de error. Además, el Job `VERIFICAR_ACEROS_NEGRETE` permite comprobar las ventas y sus referencias sin modificar la información almacenada.
 
 ### Validación de los datos cargados
 
@@ -354,7 +354,7 @@ Estas recomendaciones son preliminares: el período analizado cubre unas cinco s
 
 El análisis de ventas identifica categorías y productos de mayor ingreso y cuantifica la concentración de compradores. El modelo dimensional y el dashboard ofrecen una estructura para profundizar en estos resultados desde distintas perspectivas.
 
-La implementación todavía no demuestra una carga completa y automática del Data Warehouse: falta incorporar Categoría en la definición de la base, cargar las dimensiones y los hechos, y programar la ejecución. También se deben conciliar los resultados de PostgreSQL con las **1.276 líneas de venta** y los **USD 15.360,39** de la fuente antes de presentarlos como cifras verificadas del Data Warehouse.
+El Job implementado permite ejecutar de forma ordenada la validación, la carga de dimensiones y hechos, y la verificación final del Data Warehouse. Como control de calidad, los resultados de PostgreSQL deben conciliarse con las **1.276 líneas de venta** y los **USD 15.360,39** de la fuente antes de presentarlos como cifras verificadas.
 
 # Referencias Bibliograficas
 
